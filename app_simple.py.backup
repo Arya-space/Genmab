@@ -1,0 +1,286 @@
+from flask import Flask, request, jsonify, render_template
+from flask_cors import CORS
+from pymongo import MongoClient
+import json
+import markdown
+import tiktoken
+import os
+from openai import OpenAI
+
+# =============================================================================
+# TOKEN COUNTING UTILITIES
+# =============================================================================
+
+def count_tokens(messages, model="gpt-4o-mini"):
+    """Count tokens in a message list."""
+    try:
+        encoding = tiktoken.encoding_for_model(model)
+    except KeyError:
+        encoding = tiktoken.get_encoding("cl100k_base")
+    
+    total_tokens = 4  # overhead
+    for message in messages:
+        total_tokens += 4  # role overhead
+        if isinstance(message.get("content"), str):
+            total_tokens += len(encoding.encode(message["content"]))
+    
+    return total_tokens
+
+# =============================================================================
+# FLASK APP INITIALIZATION
+# =============================================================================
+
+app = Flask(__name__)
+CORS(app)
+
+# MongoDB connection
+client = MongoClient('mongodb://localhost:27017/')
+db = client['clinical_trials']
+collection = db['studies']
+
+# OpenAI setup
+openai_key = None
+openai_key = os.environ.get("OPENAI_API_KEY")
+
+if not openai_key:
+    key_paths = ['data1/key/openai_key.txt', 'openai_key.txt']
+    for key_path in key_paths:
+        try:
+            with open(key_path) as f:
+                openai_key = f.readline().strip()
+                print(f"✓ Loaded OpenAI API key from: {key_path}")
+                break
+        except FileNotFoundError:
+            continue
+
+if not openai_key:
+    print("\n⚠️  ERROR: OpenAI API key not found!")
+    print("Set OPENAI_API_KEY environment variable or create data1/key/openai_key.txt")
+    exit(1)
+
+os.environ["OPENAI_API_KEY"] = openai_key
+openai_client = OpenAI()
+
+# =============================================================================
+# ROUTES
+# =============================================================================
+
+@app.route('/')
+def index():
+    """Render the main page"""
+    return render_template('index.html')
+
+
+@app.route('/api/interventions', methods=['GET'])
+def get_interventions():
+    """Get list of unique interventions from database"""
+    try:
+        pipeline = [
+            {'$unwind': '$interventions'},
+            {'$group': {'_id': '$interventions'}},
+            {'$sort': {'_id': 1}},
+            {'$limit': 500}
+        ]
+        
+        interventions = collection.aggregate(pipeline)
+        intervention_list = [doc['_id'] for doc in interventions if doc['_id']]
+        
+        return jsonify({'interventions': intervention_list})
+    except Exception as e:
+        print(f"Error fetching interventions: {str(e)}")
+        return jsonify({'interventions': []})
+
+
+@app.route('/api/search', methods=['POST'])
+def search_studies():
+    """Search for clinical trials based on filters"""
+    filters = request.json
+    query = build_query_from_filters(filters)
+    
+    page = filters.get('page', 1)
+    per_page = min(filters.get('per_page', 20), 100)
+    skip = (page - 1) * per_page
+    
+    total = collection.count_documents(query)
+    results = list(collection.find(query).skip(skip).limit(per_page))
+    
+    # Convert MongoDB documents to simplified format for frontend
+    simplified_results = []
+    for result in results:
+        result['_id'] = str(result['_id'])
+        # Wrap in expected structure for frontend
+        simplified = {
+            'protocolSection': {
+                'identificationModule': {
+                    'nctId': result.get('nct_id', 'N/A'),
+                    'briefTitle': result.get('title', 'No title')
+                },
+                'statusModule': {
+                    'overallStatus': result.get('status', 'UNKNOWN')
+                },
+                'designModule': {
+                    'studyType': 'INTERVENTIONAL',
+                    'phases': []
+                },
+                'sponsorCollaboratorsModule': {
+                    'leadSponsor': {'name': 'N/A'}
+                }
+            },
+            'hasResults': False,
+            '_original': result  # Keep original data
+        }
+        simplified_results.append(simplified)
+    
+    return jsonify({
+        'total': total,
+        'page': page,
+        'per_page': per_page,
+        'total_pages': (total + per_page - 1) // per_page,
+        'results': simplified_results
+    })
+
+
+@app.route('/api/chat', methods=['POST'])
+def chat():
+    """Chat endpoint for individual study"""
+    data = request.json
+    nct_id = data.get('nctId')
+    question = data.get('question')
+    
+    study = collection.find_one({'nct_id': nct_id})
+    if not study:
+        return jsonify({'error': 'Study not found'}), 404
+    
+    study_copy = {k: v for k, v in study.items() if k != '_id'}
+    study_context = json.dumps(study_copy, indent=2)
+    
+    system_message = f"""You are a clinical trials expert. Answer questions about this study.
+
+STUDY DATA:
+{study_context}
+
+Instructions:
+- Answer based only on the provided data
+- Be precise and concise"""
+    
+    try:
+        message_list = [
+            {"role": "system", "content": system_message},
+            {"role": "user", "content": question}
+        ]
+        
+        completion = openai_client.chat.completions.create(
+            model="gpt-4o-mini",
+            messages=message_list,
+            temperature=0.3,
+            max_tokens=1000
+        )
+        
+        answer = completion.choices[0].message.content
+        answer_html = markdown.markdown(answer, extensions=['extra', 'nl2br'])
+        
+        return jsonify({'answer': answer_html})
+        
+    except Exception as e:
+        return jsonify({'error': f'AI error: {str(e)}'}), 500
+
+
+@app.route('/api/chat-all', methods=['POST'])
+def chat_all():
+    """Chat endpoint for all filtered studies"""
+    data = request.json
+    filters = data.get('filters', {})
+    question = data.get('question', '')
+    
+    query = build_query_from_filters(filters)
+    total_count = collection.count_documents(query)
+    
+    limit = min(total_count, 100)
+    studies = list(collection.find(query).limit(limit))
+    
+    # Remove _id from studies
+    processed_studies = []
+    for study in studies:
+        study_copy = {k: v for k, v in study.items() if k != '_id'}
+        processed_studies.append(study_copy)
+    
+    studies_json = json.dumps(processed_studies, indent=1)
+    mode_info = f"Analyzing {len(processed_studies)} studies"
+    
+    system_message = f"""You are a clinical trials research analyst.
+
+DATASET: {len(processed_studies)} clinical trial studies
+{studies_json}
+
+Answer the question by analyzing the provided studies. Provide statistics and insights."""
+    
+    try:
+        message_list = [
+            {"role": "system", "content": system_message},
+            {"role": "user", "content": question}
+        ]
+        
+        completion = openai_client.chat.completions.create(
+            model="gpt-4o",
+            messages=message_list,
+            temperature=0.3,
+            max_tokens=2000
+        )
+        
+        answer = completion.choices[0].message.content
+        answer_html = markdown.markdown(answer, extensions=['extra', 'nl2br', 'tables'])
+        
+        return jsonify({
+            'answer': answer_html,
+            'info': mode_info
+        })
+        
+    except Exception as e:
+        print(f"Error in chat-all: {str(e)}")
+        return jsonify({'error': f'AI error: {str(e)}'}), 500
+
+# =============================================================================
+# HELPER FUNCTIONS
+# =============================================================================
+
+def build_query_from_filters(filters):
+    """Build MongoDB query from filters - works with simplified structure"""
+    query = {}
+    
+    # Condition search (case-insensitive)
+    if filters.get('condition'):
+        query['conditions'] = {
+            '$regex': filters['condition'], '$options': 'i'
+        }
+    
+    # Intervention search (array match)
+    if filters.get('intervention') and len(filters['intervention']) > 0:
+        query['interventions'] = {'$in': filters['intervention']}
+    
+    # Status filter
+    if filters.get('status') and len(filters['status']) > 0:
+        query['status'] = {'$in': filters['status']}
+    
+    # Title search
+    if filters.get('title'):
+        query['title'] = {
+            '$regex': filters['title'], '$options': 'i'
+        }
+    
+    # NCT ID search
+    if filters.get('nctId'):
+        query['nct_id'] = filters['nctId'].upper()
+    
+    return query
+
+
+if __name__ == '__main__':
+    print("=" * 60)
+    print("Clinical Trials Search Application")
+    print("=" * 60)
+    print(f"MongoDB: {collection.count_documents({}):,} studies loaded")
+    print("Starting server...")
+    print("Open your browser: http://localhost:5033")
+    print("=" * 60)
+    app.run(debug=True, port=5033)
+

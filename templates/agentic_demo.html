@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>🤖 Agentic AI Features Demo</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .header {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            text-align: center;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        .header h1 {
+            color: #667eea;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            color: #666;
+        }
+
+        .demo-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .demo-card {
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        .demo-card h2 {
+            color: #667eea;
+            margin-bottom: 15px;
+            font-size: 20px;
+        }
+
+        .demo-card p {
+            color: #666;
+            margin-bottom: 20px;
+            font-size: 14px;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            margin-bottom: 15px;
+            font-size: 14px;
+        }
+
+        button {
+            width: 100%;
+            padding: 12px 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: bold;
+            transition: transform 0.2s;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+        }
+
+        button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .result-area {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 5px;
+            margin-top: 20px;
+            display: none;
+            max-height: 500px;
+            overflow-y: auto;
+        }
+
+        .result-area.show {
+            display: block;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #667eea;
+        }
+
+        .agent-result {
+            background: white;
+            padding: 15px;
+            border-radius: 5px;
+            margin-bottom: 15px;
+            border-left: 4px solid #667eea;
+        }
+
+        .agent-result h3 {
+            color: #667eea;
+            font-size: 16px;
+            margin-bottom: 10px;
+        }
+
+        .agent-result .focus-areas {
+            color: #888;
+            font-size: 12px;
+            margin-bottom: 10px;
+            font-style: italic;
+        }
+
+        .error {
+            background: #fee;
+            color: #c00;
+            padding: 15px;
+            border-radius: 5px;
+            border-left: 4px solid #c00;
+        }
+
+        .success {
+            background: #efe;
+            color: #060;
+            padding: 15px;
+            border-radius: 5px;
+            border-left: 4px solid #060;
+        }
+
+        .back-link {
+            display: inline-block;
+            margin-bottom: 20px;
+            color: white;
+            text-decoration: none;
+            padding: 10px 20px;
+            background: rgba(255,255,255,0.2);
+            border-radius: 5px;
+            font-weight: bold;
+        }
+
+        .back-link:hover {
+            background: rgba(255,255,255,0.3);
+        }
+
+        .comparison-input {
+            margin-bottom: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <a href="/" class="back-link">← Back to Main Search</a>
+
+        <div class="header">
+            <h1>🤖 Multi-Agent AI Features Demo</h1>
+            <p>Experience advanced agentic AI capabilities for clinical trial analysis</p>
+        </div>
+
+        <div class="demo-grid">
+            <!-- Demo 1: Agentic Search Enhancement -->
+            <div class="demo-card">
+                <h2>🔍 Agentic Search Enhancement</h2>
+                <p>Multiple AI agents analyze your query, expand medical terminology, and suggest optimal search strategies.</p>
+
+                <input type="text" id="searchQuery" placeholder="Enter search query (e.g., 'diabetes treatment')">
+                <button onclick="runAgenticSearch()" id="searchBtn">Enhance Search</button>
+
+                <div id="searchResult" class="result-area"></div>
+            </div>
+
+            <!-- Demo 2: Multi-Agent Protocol Analysis -->
+            <div class="demo-card">
+                <h2>🤖 Multi-Agent Protocol Analysis</h2>
+                <p>4 specialized agents analyze a trial from different perspectives: eligibility, endpoints, statistics, and risk.</p>
+
+                <input type="text" id="analysisNctId" placeholder="Enter NCT ID (e.g., NCT12345678)">
+                <button onclick="runMultiAgentAnalysis()" id="analysisBtn">Analyze Trial</button>
+
+                <div id="analysisResult" class="result-area"></div>
+            </div>
+
+            <!-- Demo 3: Multi-Agent Trial Comparison -->
+            <div class="demo-card">
+                <h2>🔬 Multi-Agent Trial Comparison</h2>
+                <p>Compare 2-5 trials across eligibility, design, and endpoints with strategic synthesis.</p>
+
+                <div class="comparison-input">
+                    <input type="text" id="compareNct1" placeholder="NCT ID #1">
+                    <input type="text" id="compareNct2" placeholder="NCT ID #2">
+                    <input type="text" id="compareNct3" placeholder="NCT ID #3 (optional)">
+                </div>
+                <button onclick="runTrialComparison()" id="compareBtn">Compare Trials</button>
+
+                <div id="compareResult" class="result-area"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Helper function to show loading
+        function showLoading(resultId) {
+            const resultDiv = document.getElementById(resultId);
+            resultDiv.innerHTML = '<div class="loading">⏳ AI agents working...</div>';
+            resultDiv.classList.add('show');
+        }
+
+        // Helper function to show error
+        function showError(resultId, message) {
+            const resultDiv = document.getElementById(resultId);
+            resultDiv.innerHTML = `<div class="error"><strong>Error:</strong> ${message}</div>`;
+            resultDiv.classList.add('show');
+        }
+
+        // Demo 1: Agentic Search Enhancement
+        async function runAgenticSearch() {
+            const query = document.getElementById('searchQuery').value.trim();
+            if (!query) {
+                alert('Please enter a search query');
+                return;
+            }
+
+            const btn = document.getElementById('searchBtn');
+            btn.disabled = true;
+            showLoading('searchResult');
+
+            try {
+                const response = await fetch('/api/agentic-search', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({query})
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    const term = data.terminology_expansion;
+                    const strategy = data.search_strategy;
+
+                    let html = '<div class="success">✅ Search enhancement complete!</div>';
+
+                    html += '<div class="agent-result">';
+                    html += '<h3>📚 Medical Terminology Agent</h3>';
+                    html += `<p><strong>Synonyms:</strong> ${term.synonyms.join(', ')}</p>`;
+                    html += `<p><strong>Related Terms:</strong> ${term.related_terms.join(', ')}</p>`;
+                    html += `<p><strong>Abbreviations:</strong> ${term.abbreviations.join(', ')}</p>`;
+                    html += '</div>';
+
+                    html += '<div class="agent-result">';
+                    html += '<h3>🎯 Search Strategy Agent</h3>';
+                    html += `<p><strong>Strategy:</strong> ${strategy.boolean_strategy}</p>`;
+                    html += `<p><strong>Priority Terms:</strong> ${strategy.priority_terms.join(' > ')}</p>`;
+                    html += '</div>';
+
+                    html += '<div class="agent-result">';
+                    html += '<h3>✨ Enhanced Search Terms</h3>';
+                    html += `<p>${data.enhanced_search_terms.join(', ')}</p>`;
+                    html += '</div>';
+
+                    document.getElementById('searchResult').innerHTML = html;
+                } else {
+                    showError('searchResult', data.error || 'Unknown error');
+                }
+            } catch (error) {
+                showError('searchResult', error.message);
+            } finally {
+                btn.disabled = false;
+            }
+        }
+
+        // Demo 2: Multi-Agent Protocol Analysis
+        async function runMultiAgentAnalysis() {
+            const nctId = document.getElementById('analysisNctId').value.trim();
+            if (!nctId) {
+                alert('Please enter an NCT ID');
+                return;
+            }
+
+            const btn = document.getElementById('analysisBtn');
+            btn.disabled = true;
+            showLoading('analysisResult');
+
+            try {
+                const response = await fetch('/api/multi-agent-analysis', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({nctId})
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    let html = '<div class="success">✅ Multi-agent analysis complete!</div>';
+
+                    html += `<div class="agent-result"><h3>Trial: ${data.trial.nct_id}</h3><p>${data.trial.title}</p></div>`;
+
+                    data.agent_analyses.forEach(agent => {
+                        html += '<div class="agent-result">';
+                        html += `<h3>${agent.agent}</h3>`;
+                        html += `<div class="focus-areas">Focus: ${agent.focus_areas.join(', ')}</div>`;
+                        html += agent.content;
+                        html += '</div>';
+                    });
+
+                    html += '<div class="agent-result" style="border-left-color: #d4af37;">';
+                    html += '<h3>👔 Executive Summary (Chief Strategist)</h3>';
+                    html += data.executive_summary;
+                    html += '</div>';
+
+                    document.getElementById('analysisResult').innerHTML = html;
+                } else {
+                    showError('analysisResult', data.error || 'Unknown error');
+                }
+            } catch (error) {
+                showError('analysisResult', error.message);
+            } finally {
+                btn.disabled = false;
+            }
+        }
+
+        // Demo 3: Multi-Agent Trial Comparison
+        async function runTrialComparison() {
+            const nct1 = document.getElementById('compareNct1').value.trim();
+            const nct2 = document.getElementById('compareNct2').value.trim();
+            const nct3 = document.getElementById('compareNct3').value.trim();
+
+            if (!nct1 || !nct2) {
+                alert('Please enter at least 2 NCT IDs');
+                return;
+            }
+
+            const nctIds = [nct1, nct2];
+            if (nct3) nctIds.push(nct3);
+
+            const btn = document.getElementById('compareBtn');
+            btn.disabled = true;
+            showLoading('compareResult');
+
+            try {
+                const response = await fetch('/api/compare-trials', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({nctIds})
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    let html = '<div class="success">✅ Multi-agent comparison complete!</div>';
+
+                    html += '<div class="agent-result"><h3>Trials Compared</h3><ul>';
+                    data.trials.forEach(t => {
+                        html += `<li><strong>${t.nct_id}</strong>: ${t.title}</li>`;
+                    });
+                    html += '</ul></div>';
+
+                    html += '<div class="agent-result">';
+                    html += '<h3>👥 Eligibility Comparison</h3>';
+                    html += data.comparisons.eligibility;
+                    html += '</div>';
+
+                    html += '<div class="agent-result">';
+                    html += '<h3>📐 Design Comparison</h3>';
+                    html += data.comparisons.design;
+                    html += '</div>';
+
+                    html += '<div class="agent-result">';
+                    html += '<h3>🎯 Endpoints Comparison</h3>';
+                    html += data.comparisons.endpoints;
+                    html += '</div>';
+
+                    html += '<div class="agent-result" style="border-left-color: #d4af37;">';
+                    html += '<h3>🧠 Strategic Synthesis</h3>';
+                    html += data.strategic_synthesis;
+                    html += '</div>';
+
+                    document.getElementById('compareResult').innerHTML = html;
+                } else {
+                    showError('compareResult', data.error || 'Unknown error');
+                }
+            } catch (error) {
+                showError('compareResult', error.message);
+            } finally {
+                btn.disabled = false;
+            }
+        }
+    </script>
+</body>
+</html>

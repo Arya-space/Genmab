@@ -1,0 +1,290 @@
+{
+  "nct_id": "NCT00000001",
+  "timestamp": "2025-12-08T08:30:09.847201",
+  "evaluations": {
+    "amendment": {
+      "report_type": "Amendment Risk Analysis",
+      "nct_id": "NCT00000001",
+      "timestamp": "2025-12-08T08:30:15.606889",
+      "automated_metrics": {
+        "numeric_density": {
+          "total_numbers": 36,
+          "numbers_per_100_words": 25.0,
+          "numbers_per_sentence": 5.142857142857143,
+          "extracted_numbers": [
+            "3-4",
+            "65",
+            "18-24",
+            "months",
+            "1.",
+            "weeks",
+            "25",
+            "50%",
+            "10",
+            "60-70%"
+          ]
+        },
+        "section_completeness": {
+          "completeness_score": 83.33333333333334,
+          "present_sections": [
+            "Risk Assessment",
+            "Risk Factors",
+            "Recommendations",
+            "Key Metrics",
+            "Impact"
+          ],
+          "missing_sections": [
+            "Probability"
+          ],
+          "total_required": 6,
+          "total_present": 5
+        },
+        "key_metrics_section": {
+          "has_key_metrics_section": true,
+          "metrics_text": "- Total visits: 15\n- Hours per visit: 3-4 hours\n- Enrollment duration: 18-24 months (50% over target)\n- Dropout risk: 25-30%\n- Screening failure: 60-70%",
+          "metrics_count": 21,
+          "metrics_values": [
+            "3-4",
+            "18-24",
+            "months",
+            "25",
+            "50%",
+            "60-70%",
+            "18",
+            "4",
+            "25-30%",
+            "3",
+            "25-30",
+            "60-70",
+            "30%",
+            "30",
+            "50",
+            "15",
+            "hours",
+            "70%",
+            "24",
+            "70",
+            "60"
+          ]
+        },
+        "automated_score": 7.25
+      },
+      "gpt4o_evaluation": {
+        "success": true,
+        "evaluation": {
+          "quantitative_rigor": {
+            "score": 9,
+            "justification": "The report includes specific numbers, percentages, and ranges for key metrics such as screening failure rate, dropout risk, and enrollment duration."
+          },
+          "risk_clarity": {
+            "score": 8,
+            "justification": "Risks are clearly categorized with a medium risk level and a 65% likelihood of amendments, but probability estimates for individual risks could be more detailed."
+          },
+          "actionability": {
+            "score": 9,
+            "justification": "Recommendations are specific and quantified, with clear expected impacts on screening failure, dropout rates, and enrollment time."
+          },
+          "completeness": {
+            "score": 8,
+            "justification": "The report covers key risk areas such as eligibility, visits, and recruitment, but could provide more detail on endpoints and retention strategies."
+          },
+          "clinical_validity": {
+            "score": 9,
+            "justification": "The risk factors and recommendations are clinically sound and realistic, addressing common issues in trial design and execution."
+          },
+          "overall_score": 9,
+          "overall_assessment": "The report is well-structured with strong quantitative rigor and actionable recommendations. It covers most key risk areas effectively, though additional detail on endpoints and retention could enhance completeness."
+        }
+      },
+      "overall_grade": {
+        "final_score": 8.3,
+        "automated_score": 7.25,
+        "gpt4o_score": 9,
+        "grade": "A-",
+        "status": "Good - Minor improvements recommended"
+      }
+    },
+    "design_patterns": {
+      "report_type": "Design Pattern Discovery",
+      "nct_id": "NCT00000001",
+      "timestamp": "2025-12-08T08:30:20.336515",
+      "automated_metrics": {
+        "numeric_density": {
+          "total_numbers": 56,
+          "numbers_per_100_words": 32.18390804597701,
+          "numbers_per_sentence": 5.090909090909091,
+          "extracted_numbers": [
+            "65",
+            "200",
+            "months",
+            "1.",
+            "weeks",
+            "25",
+            "55%",
+            "10",
+            "18",
+            "250"
+          ]
+        },
+        "section_completeness": {
+          "completeness_score": 83.33333333333334,
+          "present_sections": [
+            "Patterns Identified",
+            "Design Archetypes",
+            "Success Indicators",
+            "Recommendations",
+            "Key Metrics"
+          ],
+          "missing_sections": [
+            "Statistics"
+          ],
+          "total_required": 6,
+          "total_present": 5
+        },
+        "key_metrics_section": {
+          "has_key_metrics_section": true,
+          "metrics_text": "- Average visit count: 12 visits\n- Average enrollment duration: 18 months\n- Success rate by design: Double-blind 70%, Open-label 60%",
+          "metrics_count": 8,
+          "metrics_values": [
+            "12",
+            "months",
+            "70%",
+            "60",
+            "visits",
+            "60%",
+            "18",
+            "70"
+          ]
+        },
+        "automated_score": 7.47
+      },
+      "gpt4o_evaluation": {
+        "success": true,
+        "evaluation": {
+          "pattern_identification": {
+            "score": 9,
+            "justification": "Specific design patterns are identified with clear prevalence data and counts."
+          },
+          "statistical_evidence": {
+            "score": 8,
+            "justification": "Patterns are supported by numeric evidence such as completion rates and enrollment stats, though more detailed statistical analysis could enhance the report."
+          },
+          "comparative_analysis": {
+            "score": 7,
+            "justification": "The report compares design archetypes with some quantitative metrics, but lacks deeper comparative insights across different trial designs."
+          },
+          "actionability": {
+            "score": 8,
+            "justification": "Recommendations are specific with expected impacts, though some impacts are qualitative rather than quantitative."
+          },
+          "insight_quality": {
+            "score": 8,
+            "justification": "Insights are meaningful and clinically relevant, providing clear guidance for trial design improvements."
+          },
+          "overall_score": 8,
+          "overall_assessment": "The report effectively identifies and supports design patterns with statistical evidence and provides actionable recommendations. However, it could benefit from more detailed comparative analysis and quantitative impact assessments."
+        }
+      },
+      "overall_grade": {
+        "final_score": 7.79,
+        "automated_score": 7.47,
+        "gpt4o_score": 8,
+        "grade": "B+",
+        "status": "Good - Minor improvements recommended"
+      }
+    },
+    "soa": {
+      "report_type": "SoA Composition",
+      "nct_id": "NCT00000001",
+      "timestamp": "2025-12-08T08:30:25.745368",
+      "automated_metrics": {
+        "numeric_density": {
+          "total_numbers": 26,
+          "numbers_per_100_words": 12.745098039215685,
+          "numbers_per_sentence": 3.7142857142857144,
+          "extracted_numbers": [
+            "months",
+            "1.",
+            "weeks",
+            "25",
+            "2-3",
+            "21",
+            "4",
+            "2",
+            "3",
+            "6"
+          ]
+        },
+        "section_completeness": {
+          "completeness_score": 100.0,
+          "present_sections": [
+            "Timing",
+            "Frequency",
+            "Visit Windows",
+            "Rationale",
+            "Special Considerations",
+            "Key Metrics",
+            "Patient Burden"
+          ],
+          "missing_sections": [],
+          "total_required": 7,
+          "total_present": 7
+        },
+        "key_metrics_section": {
+          "has_key_metrics_section": true,
+          "metrics_text": "- Visit count: 7\n- Total burden: 14-21 hours\n- Assessment frequency: Vitals 7x, Labs 4x, ECG 3x, AE monitoring continuous",
+          "metrics_count": 7,
+          "metrics_values": [
+            "4",
+            "hours",
+            "7",
+            "3",
+            "14",
+            "21",
+            "14-21"
+          ]
+        },
+        "automated_score": 7.38
+      },
+      "gpt4o_evaluation": {
+        "success": true,
+        "evaluation": {
+          "specificity": {
+            "score": 9,
+            "justification": "Visit timings are specific with clear windows, e.g., 'Week 4 \u00b13d', providing flexibility while maintaining structure."
+          },
+          "quantification": {
+            "score": 10,
+            "justification": "Visit counts, assessment frequencies, and patient burden hours are clearly specified, offering a comprehensive view of the trial demands."
+          },
+          "rationale_quality": {
+            "score": 8,
+            "justification": "Rationale for timing is supported by data from similar trials, though more detailed evidence could enhance justification."
+          },
+          "completeness": {
+            "score": 9,
+            "justification": "Covers all necessary assessment domains with appropriate detail, including safety, tolerability, and special considerations."
+          },
+          "feasibility": {
+            "score": 9,
+            "justification": "The SoA is realistic and implementable, with reasonable visit windows and patient burden, suitable for a Phase 2 oncology trial."
+          },
+          "overall_score": 9,
+          "overall_assessment": "The SoA is well-structured, specific, and feasible, with clear quantification and rationale. It effectively balances detail and practicality for a Phase 2 oncology trial."
+        }
+      },
+      "overall_grade": {
+        "final_score": 8.35,
+        "automated_score": 7.38,
+        "gpt4o_score": 9,
+        "grade": "A-",
+        "status": "Good - Minor improvements recommended"
+      }
+    }
+  },
+  "aggregate": {
+    "average_score": 8.15,
+    "grade": "A-",
+    "reports_evaluated": 3
+  }
+}

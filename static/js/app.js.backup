@@ -1,0 +1,386 @@
+let currentChatStudy = null;
+let currentPage = 1;
+let totalPages = 1;
+let currentFilters = null;
+let totalResults = 0;
+let isAdvancedMode = false;
+
+// Load interventions on page load
+async function loadInterventions() {
+    try {
+        const response = await fetch('/api/interventions');
+        const data = await response.json();
+        const select = document.getElementById('intervention');
+        
+        // Clear loading message
+        select.innerHTML = '';
+
+        // Add all interventions from database
+        data.interventions.forEach(intervention => {
+            const option = document.createElement('option');
+            option.value = intervention;
+            option.textContent = intervention;
+            select.appendChild(option);
+        });
+
+        console.log(`Loaded ${data.interventions.length} interventions`);
+    } catch (error) {
+        console.error('Failed to load interventions:', error);
+        document.getElementById('intervention').innerHTML = '<option value="" disabled>Failed to load</option>';
+    }
+}
+
+// Load interventions when page loads
+window.addEventListener('DOMContentLoaded', loadInterventions);
+
+// Individual Study Chat Functions
+function openChatModal(nctId, title) {
+    currentChatStudy = nctId;
+    document.getElementById('chatStudyTitle').textContent = `Chat about ${nctId}`;
+    document.getElementById('chatModal').style.display = 'block';
+    document.getElementById('chatMessages').innerHTML = `
+        <div style="text-align: center; color: #666; padding: 20px;">
+            <strong>${title}</strong><br><br>
+            Ask any question about this study.
+        </div>
+    `;
+}
+
+function closeChatModal() {
+    document.getElementById('chatModal').style.display = 'none';
+    currentChatStudy = null;
+}
+
+async function sendMessage() {
+    const input = document.getElementById('chatInput');
+    const question = input.value.trim();
+    
+    if (!question || !currentChatStudy) return;
+    
+    addModalMessage(question, 'user');
+    input.value = '';
+    
+    const loadingId = addModalMessage('Analyzing study data...', 'loading');
+    
+    try {
+        const response = await fetch('/api/chat', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                nctId: currentChatStudy,
+                question: question
+            })
+        });
+        
+        const data = await response.json();
+        document.getElementById(loadingId).remove();
+        
+        if (data.error) {
+            addModalMessage('Error: ' + data.error, 'assistant');
+        } else {
+            addModalMessage(data.answer, 'assistant');
+        }
+        
+    } catch (error) {
+        document.getElementById(loadingId).remove();
+        addModalMessage('Error: Failed to get response.', 'assistant');
+    }
+}
+        
+function addModalMessage(text, type) {
+    const messagesDiv = document.getElementById('chatMessages');
+    const messageDiv = document.createElement('div');
+    const id = 'msg-' + Date.now();
+    messageDiv.id = id;
+    messageDiv.className = `chat-message ${type}`;
+    
+    if (type === 'assistant') {
+        messageDiv.innerHTML = text;
+    } else {
+        messageDiv.textContent = text;
+    }
+    
+    messagesDiv.appendChild(messageDiv);
+    messagesDiv.scrollTop = messagesDiv.scrollHeight;
+    return id;
+}
+
+async function sendSidebarMessage() {
+    const input = document.getElementById('sidebarChatInput');
+    const question = input.value.trim();
+    
+    if (!question || !currentFilters) return;
+    
+    addSidebarMessage(question, 'user');
+    input.value = '';
+    
+    // Disable input during processing
+    const sendBtn = document.getElementById('sidebarSendBtn');
+    const inputField = document.getElementById('sidebarChatInput');
+    sendBtn.disabled = true;
+    inputField.disabled = true;
+    
+    const modeText = isAdvancedMode ? 'ALL complete study data' : 'essential study data';
+    const loadingId = addSidebarMessage(`Analyzing ${modeText} from filtered studies...`, 'loading');
+
+    try {
+        const response = await fetch('/api/chat-all', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                filters: currentFilters,
+                question: question,
+                advancedMode: isAdvancedMode
+            })
+        });
+        
+        const data = await response.json();
+        document.getElementById(loadingId).remove();
+        
+        if (data.error) {
+            addSidebarMessage('Error: ' + data.error, 'assistant');
+        } else {
+            let answer = data.answer;
+            
+            // Add info badge if available
+            if (data.info) {
+                const infoBadge = `<div style="background: #e3f2fd; border-left: 4px solid #2196f3; padding: 10px; margin-bottom: 10px; font-size: 12px;">
+                    <strong>ℹ️ Analysis Info:</strong> ${data.info}
+                </div>`;
+                answer = infoBadge + answer;
+            }
+            
+            addSidebarMessage(answer, 'assistant');
+        }
+        
+    } catch (error) {
+        document.getElementById(loadingId).remove();
+        addSidebarMessage('Error: Failed to get response.', 'assistant');
+    } finally {
+        sendBtn.disabled = false;
+        inputField.disabled = false;
+    }
+}
+
+function addSidebarMessage(text, type) {
+    const messagesDiv = document.getElementById('sidebarChatMessages');
+    
+    // Remove placeholder if exists
+    const placeholder = messagesDiv.querySelector('.chat-placeholder');
+    if (placeholder) {
+        placeholder.remove();
+    }
+    
+    const messageDiv = document.createElement('div');
+    const id = 'sidebar-msg-' + Date.now();
+    messageDiv.id = id;
+    messageDiv.className = `chat-message ${type}`;
+    
+    if (type === 'assistant') {
+        messageDiv.innerHTML = text;
+    } else {
+        messageDiv.textContent = text;
+    }
+    
+    messagesDiv.appendChild(messageDiv);
+    messagesDiv.scrollTop = messagesDiv.scrollHeight;
+    return id;
+}
+
+function getFilters() {
+    return {
+        condition: document.getElementById('condition').value,
+        intervention: Array.from(document.getElementById('intervention').selectedOptions).map(o => o.value),
+        location: document.getElementById('location').value,
+        status: Array.from(document.getElementById('status').selectedOptions).map(o => o.value),
+        studyType: Array.from(document.getElementById('studyType').selectedOptions).map(o => o.value),
+        phase: Array.from(document.getElementById('phase').selectedOptions).map(o => o.value),
+        sex: document.getElementById('sex').value,
+        ageGroups: Array.from(document.querySelectorAll('input[name="ageGroups"]:checked')).map(cb => cb.value),
+        healthyVolunteers: document.getElementById('healthyVolunteers').checked,
+        hasResults: document.getElementById('hasResults').value,
+        hasProtocol: document.getElementById('hasProtocol').checked,
+        hasSAP: document.getElementById('hasSAP').checked,
+        hasICF: document.getElementById('hasICF').checked,
+        funderType: Array.from(document.getElementById('funderType').selectedOptions).map(o => o.value),
+        studyStartFrom: document.getElementById('studyStartFrom').value,
+        studyStartTo: document.getElementById('studyStartTo').value,
+        primaryCompletionFrom: document.getElementById('primaryCompletionFrom').value,
+        primaryCompletionTo: document.getElementById('primaryCompletionTo').value,
+        title: document.getElementById('title').value,
+        outcome: document.getElementById('outcome').value,
+        sponsor: document.getElementById('sponsor').value,
+        nctId: document.getElementById('nctId').value,
+        fdaaa801Violation: document.getElementById('fdaaa801Violation').checked,
+        page: currentPage,
+        per_page: parseInt(document.getElementById('perPage').value)
+    };
+}
+
+async function searchStudies(page = 1) {
+    currentPage = page;
+    const filters = getFilters();
+    currentFilters = filters; // Store for sidebar chat
+    
+    try {
+        const response = await fetch('/api/search', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(filters)
+        });
+        
+        if (!response.ok) throw new Error('Search failed');
+        
+        const data = await response.json();
+        totalPages = data.total_pages;
+        totalResults = data.total;
+        displayResults(data);
+        displayPagination(data);
+        
+        // Enable sidebar chat after first search
+        document.getElementById('sidebarChatInput').disabled = false;
+        document.getElementById('sidebarSendBtn').disabled = false;
+
+        // Show/hide warning based on results count and mode
+        const warning = document.getElementById('advancedWarning');
+        if (isAdvancedMode && totalResults > 50) {
+            warning.classList.add('show');
+        } else {
+            warning.classList.remove('show');
+        }
+
+    } catch (error) {
+        alert('Error: ' + error.message);
+    }
+}
+
+function displayResults(data) {
+    document.getElementById('totalCount').textContent = data.total.toLocaleString();
+    
+    const container = document.getElementById('resultsContainer');
+    container.innerHTML = '';
+    
+    if (data.results.length === 0) {
+        container.innerHTML = '<p>No studies found matching your criteria.</p>';
+        return;
+    }
+    
+    data.results.forEach(study => {
+        const ps = study.protocolSection;
+        const id = ps.identificationModule;
+        const status = ps.statusModule;
+        const design = ps.designModule;
+        const sponsor = ps.sponsorCollaboratorsModule;
+        
+        const statusClass = status.overallStatus === 'RECRUITING' ? 'recruiting' : 
+                           status.overallStatus === 'COMPLETED' ? 'completed' : '';
+        
+        const card = document.createElement('div');
+        card.className = 'study-card';
+        card.innerHTML = `
+            <h3 onclick="window.open('https://clinicaltrials.gov/study/${id.nctId}', '_blank')">
+                ${id.nctId}: ${id.briefTitle || 'No title'}
+            </h3>
+            <div class="study-meta">
+                <div class="meta-item">
+                    <span class="meta-label">Status:</span>
+                    <span class="badge ${statusClass}">${status.overallStatus}</span>
+                </div>
+                <div class="meta-item">
+                    <span class="meta-label">Type:</span>
+                    <span class="meta-value">${design.studyType}</span>
+                </div>
+                <div class="meta-item">
+                    <span class="meta-label">Phase:</span>
+                    <span class="meta-value">${design.phases?.join(', ') || 'N/A'}</span>
+                </div>
+                <div class="meta-item">
+                    <span class="meta-label">Sponsor:</span>
+                    <span class="meta-value">${sponsor?.leadSponsor?.name || 'N/A'}</span>
+                </div>
+                <div class="meta-item">
+                    <span class="meta-label">Results:</span>
+                    ${study.hasResults ? '<span class="badge has-results">Has Results</span>' : '<span class="meta-value">No Results</span>'}
+                </div>
+            </div>
+            <button onclick="openChatModal('${id.nctId}', '${(id.briefTitle || '').replace(/'/g, "\\'")}'); event.stopPropagation();" 
+                style="margin-top: 10px; padding: 8px 16px; background: #28a745; color: white; border: none; border-radius: 4px; cursor: pointer;">
+                💬 Ask About This Study
+            </button>
+        `;
+        container.appendChild(card);
+    });
+}
+
+function displayPagination(data) {
+    const container = document.getElementById('pagination');
+    container.innerHTML = '';
+    
+    if (totalPages <= 1) return;
+    
+    const prevBtn = document.createElement('button');
+    prevBtn.textContent = '« Previous';
+    prevBtn.disabled = currentPage === 1;
+    prevBtn.onclick = () => searchStudies(currentPage - 1);
+    container.appendChild(prevBtn);
+    
+    const startPage = Math.max(1, currentPage - 3);
+    const endPage = Math.min(totalPages, currentPage + 3);
+    
+    for (let i = startPage; i <= endPage; i++) {
+        const btn = document.createElement('button');
+        btn.textContent = i;
+        btn.className = i === currentPage ? 'active' : '';
+        btn.onclick = () => searchStudies(i);
+        container.appendChild(btn);
+    }
+    
+    const nextBtn = document.createElement('button');
+    nextBtn.textContent = 'Next »';
+    nextBtn.disabled = currentPage === totalPages;
+    nextBtn.onclick = () => searchStudies(currentPage + 1);
+    container.appendChild(nextBtn);
+}
+
+function clearFilters() {
+    document.querySelectorAll('input[type="text"], input[type="date"]').forEach(input => input.value = '');
+    document.querySelectorAll('select').forEach(select => {
+        if (select.id === 'perPage') return;
+        // For multi-select, clear all selections
+        Array.from(select.options).forEach(option => option.selected = false);
+    });
+    document.querySelectorAll('input[type="checkbox"]').forEach(cb => cb.checked = false);
+    currentPage = 1;
+    currentFilters = null;
+    document.getElementById('resultsContainer').innerHTML = '';
+    document.getElementById('totalCount').textContent = '0';
+    
+    // Reset sidebar chat
+    document.getElementById('sidebarChatMessages').innerHTML = `
+        <div class="chat-placeholder">
+            <h3>Search first, then ask questions!</h3>
+            <p style="margin: 15px 0;">After searching, ask questions about all filtered studies</p>
+        </div>
+    `;
+    document.getElementById('sidebarChatInput').disabled = true;
+    document.getElementById('sidebarSendBtn').disabled = true;
+}
+
+function toggleAdvancedMode() {
+    isAdvancedMode = document.getElementById('advancedModeCheckbox').checked;
+    const badge = document.getElementById('modeBadge');
+    const warning = document.getElementById('advancedWarning');
+    
+    if (isAdvancedMode) {
+        badge.textContent = 'ADVANCED';
+        badge.className = 'mode-badge advanced';
+        if (totalResults > 50) {
+            warning.classList.add('show');
+        }
+    } else {
+        badge.textContent = 'ESSENTIAL';
+        badge.className = 'mode-badge essential';
+        warning.classList.remove('show');
+    }
+}
+

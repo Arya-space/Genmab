@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Clinical Trials Search</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <div class="main-container">
+        <div class="left-section">
+            <h1>Clinical Trials Search</h1>
+            
+            <div class="search-box">
+                <div class="filter-section">
+                    <h3>Basic Search</h3>
+                    <div class="filter-grid">
+                        <div class="form-group">
+                            <label>Condition or Disease</label>
+                            <input type="text" id="condition" placeholder="e.g., Cancer, Diabetes, COVID-19">
+                        </div>
+                        <div class="form-group">
+                            <label>Intervention/Treatment</label>
+                            <select id="intervention" multiple>
+                                <option value="Docetaxel">Docetaxel</option>
+                                <option value="Paclitaxel">Paclitaxel</option>
+                                <option value="Gemcitabine">Gemcitabine</option>
+                                <option value="Pemetrexed">Pemetrexed</option>
+                                <option value="Vinorelbine">Vinorelbine</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Location</label>
+                            <input type="text" id="location" placeholder="Country, City, or State">
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="filter-section">
+                    <h3>Study Status and Type</h3>
+                    <div class="filter-grid">
+                        <div class="form-group">
+                            <label>Study Status</label>
+                            <select id="status" multiple>
+                                <option value="RECRUITING">Recruiting</option>
+                                <option value="NOT_YET_RECRUITING">Not yet recruiting</option>
+                                <option value="ACTIVE_NOT_RECRUITING">Active, not recruiting</option>
+                                <option value="COMPLETED">Completed</option>
+                                <option value="ENROLLING_BY_INVITATION">Enrolling by invitation</option>
+                                <option value="SUSPENDED">Suspended</option>
+                                <option value="TERMINATED">Terminated</option>
+                                <option value="WITHDRAWN">Withdrawn</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Study Type</label>
+                            <select id="studyType" multiple>
+                                <option value="INTERVENTIONAL">Interventional</option>
+                                <option value="OBSERVATIONAL">Observational</option>
+                                <option value="EXPANDED_ACCESS">Expanded Access</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Study Phase</label>
+                            <select id="phase" multiple>
+                                <option value="EARLY_PHASE1">Early Phase 1</option>
+                                <option value="PHASE1">Phase 1</option>
+                                <option value="PHASE2">Phase 2</option>
+                                <option value="PHASE3">Phase 3</option>
+                                <option value="PHASE4">Phase 4</option>
+                                <option value="NA">Not Applicable</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="filter-section">
+                    <h3>Eligibility Criteria</h3>
+                    <div class="filter-grid">
+                        <div class="form-group">
+                            <label>Sex</label>
+                            <select id="sex">
+                                <option value="">All</option>
+                                <option value="FEMALE">Female</option>
+                                <option value="MALE">Male</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Age Groups</label>
+                            <div class="checkbox-group">
+                                <label><input type="checkbox" name="ageGroups" value="CHILD"> Child (birth - 17)</label>
+                                <label><input type="checkbox" name="ageGroups" value="ADULT"> Adult (18 - 64)</label>
+                                <label><input type="checkbox" name="ageGroups" value="OLDER_ADULT"> Older Adult (65+)</label>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>Accepts Healthy Volunteers</label>
+                            <label><input type="checkbox" id="healthyVolunteers"> Yes</label>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="filter-section">
+                    <h3>Study Results & Documents</h3>
+                    <div class="filter-grid">
+                        <div class="form-group">
+                            <label>Study Results</label>
+                            <select id="hasResults">
+                                <option value="">Any</option>
+                                <option value="true">With results</option>
+                                <option value="false">Without results</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Study Documents</label>
+                            <div class="checkbox-group">
+                                <label><input type="checkbox" id="hasProtocol"> Study Protocol</label>
+                                <label><input type="checkbox" id="hasSAP"> Statistical Analysis Plan (SAP)</label>
+                                <label><input type="checkbox" id="hasICF"> Informed Consent Form (ICF)</label>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>Funder Type</label>
+                            <select id="funderType" multiple>
+                                <option value="NIH">NIH</option>
+                                <option value="FED">Other U.S. Federal Agency</option>
+                                <option value="INDUSTRY">Industry</option>
+                                <option value="OTHER">All Others</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="filter-section">
+                    <h3>Date Ranges</h3>
+                    <div class="filter-grid-2">
+                        <div class="form-group">
+                            <label>Study Start From</label>
+                            <input type="date" id="studyStartFrom">
+                        </div>
+                        <div class="form-group">
+                            <label>Study Start To</label>
+                            <input type="date" id="studyStartTo">
+                        </div>
+                        <div class="form-group">
+                            <label>Primary Completion From</label>
+                            <input type="date" id="primaryCompletionFrom">
+                        </div>
+                        <div class="form-group">
+                            <label>Primary Completion To</label>
+                            <input type="date" id="primaryCompletionTo">
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="filter-section">
+                    <h3>More Ways to Search</h3>
+                    <div class="filter-grid">
+                        <div class="form-group">
+                            <label>Title or Acronym</label>
+                            <input type="text" id="title" placeholder="Search in study titles">
+                        </div>
+                        <div class="form-group">
+                            <label>Outcome Measure</label>
+                            <input type="text" id="outcome" placeholder="Primary or secondary outcome">
+                        </div>
+                        <div class="form-group">
+                            <label>Lead Sponsor</label>
+                            <input type="text" id="sponsor" placeholder="Organization name">
+                        </div>
+                        <div class="form-group">
+                            <label>NCT Number</label>
+                            <input type="text" id="nctId" placeholder="NCT########">
+                        </div>
+                    </div>
+                    <div class="form-group" style="margin-top: 15px;">
+                        <label><input type="checkbox" id="fdaaa801Violation"> FDAAA 801 Violations</label>
+                    </div>
+                </div>
+                
+                <div class="button-group">
+                    <button onclick="searchStudies()">Search</button>
+                    <button class="secondary" onclick="clearFilters()">Clear Filters</button>
+                </div>
+            </div>
+            
+            <div class="results">
+                <div class="results-header">
+                    <h2>Results (<span id="totalCount">0</span> studies found)</h2>
+                    <div>
+                        Results per page: 
+                        <select id="perPage" onchange="searchStudies()">
+                            <option value="10">10</option>
+                            <option value="20" selected>20</option>
+                            <option value="50">50</option>
+                            <option value="100">100</option>
+                        </select>
+                    </div>
+                </div>
+                <div id="resultsContainer"></div>
+                <div id="pagination" class="pagination"></div>
+            </div>
+        </div>
+        
+        <!-- Right Sidebar Chat -->
+        <div class="right-sidebar">
+            <div class="chat-sidebar">
+                <div class="chat-header">
+                    <h2>Ask About All Results</h2>
+                    <p>Chat about your filtered studies</p>
+                </div>
+                <div class="advanced-mode-container">
+                    <label class="advanced-mode-label">
+                        <input type="checkbox" id="advancedModeCheckbox" onchange="toggleAdvancedMode()">
+                        <span>
+                            Advanced Mode (Complete Data)
+                            <span id="modeBadge" class="mode-badge essential">ESSENTIAL</span>
+                        </span>
+                    </label>
+                    <div id="advancedWarning" class="warning-message">
+                        ⚠️ Advanced mode includes ALL study data. Recommended for 50 or fewer studies for best performance.
+                    </div>
+                </div>
+
+                <div id="sidebarChatMessages" class="chat-messages">
+                    <div class="chat-placeholder">
+                        <h3>Search first, then ask questions!</h3>
+                        <p style="margin: 15px 0;">After searching, ask questions like:</p>
+                        <ul>
+                            <li>What are the most common interventions?</li>
+                            <li>How many studies are in Phase 3?</li>
+                            <li>Which sponsors are funding these trials?</li>
+                            <li>What are the primary outcomes?</li>
+                            <li>Summarize the recruiting studies</li>
+                        </ul>
+                    </div>
+                </div>
+                
+                <div class="chat-input-container">
+                    <div class="chat-input-wrapper">
+                        <input type="text" id="sidebarChatInput" placeholder="Ask about all filtered studies..." 
+                               onkeypress="if(event.key==='Enter') sendSidebarMessage()" disabled>
+                        <button class="chat-send-btn" onclick="sendSidebarMessage()" id="sidebarSendBtn" disabled>Send</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Individual Study Chat Modal -->
+        <div id="chatModal" class="study-chat-modal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h3 id="chatStudyTitle">Chat about Study</h3>
+                    <button onclick="closeChatModal()" class="close-btn">Close</button>
+                </div>
+                
+                <div id="chatMessages" class="chat-messages">
+                    <div style="text-align: center; color: #666; padding: 20px;">
+                        Ask any question about this clinical trial study.
+                    </div>
+                </div>
+                
+                <div class="chat-input-container">
+                    <div class="chat-input-wrapper">
+                        <input type="text" id="chatInput" placeholder="Ask a question about this study..." 
+                               onkeypress="if(event.key==='Enter') sendMessage()">
+                        <button class="chat-send-btn" onclick="sendMessage()">Send</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>
+

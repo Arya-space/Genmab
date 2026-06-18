@@ -1,0 +1,10 @@
+Hello {{username}},
+
+You have requested to change your email address. Please verify your new email address by visiting the following link:
+
+{{verificationUrl}}
+
+This link will expire in 24 hours.
+
+If you didn't request this change, please contact support immediately.
+

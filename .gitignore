@@ -1,0 +1,41 @@
+# API Keys - NEVER commit these!
+.env
+.env.local
+.env.*.local
+data1/key/
+openai_key.txt
+*.key
+*_key.txt
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+env/
+venv/
+*.egg-info/
+
+# Flask
+instance/
+.webassets-cache
+app.log
+
+# Database
+*.db
+
+# Vector Database
+# chromadb_data/  # COMMENTED OUT: Need to commit ChromaDB embeddings for production
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+chromadb_data/
